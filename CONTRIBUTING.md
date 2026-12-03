@@ -133,6 +133,35 @@ composer run verify:coreify
 composer test
 ```
 
+### Running the tests in wp-env
+
+`composer test` needs a WordPress test suite and database. The simplest way
+to get both is the wp-env setup CI uses (requires Docker). Pass the same
+`--config` to every wp-env command, and run both configs before opening a PR:
+
+```bash
+npx @wordpress/env start --config=.wp-env.stable.json
+npx @wordpress/env run tests-cli --config=.wp-env.stable.json bash -c "cd wp-content/plugins/wordpress-abilities && vendor/bin/phpunit"
+```
+
+Use `.wp-env.trunk.json` the same way to test against WordPress trunk.
+
+### Trying the abilities on a local site
+
+The package is a Composer library, not a plugin: cloning it into
+`wp-content/plugins/` adds nothing to the Plugins screen, and nothing
+registers until a consumer calls the `Registrar`. To try the abilities on a
+local site (for example through the MCP adapter), use the test bridge
+plugin in [`tools/wordpress-abilities-bridge/`](tools/wordpress-abilities-bridge/README.md).
+Symlink it into the site's plugins folder and activate it:
+
+```bash
+ln -s /path/to/abilities/tools/wordpress-abilities-bridge \
+      /path/to/site/wp-content/plugins/wordpress-abilities-bridge
+```
+
+The bridge is test scaffolding: never use it on a production site.
+
 ## Merging PRs
 
 All members of the [abilities-maintainers team](https://github.com/orgs/WordPress/teams/abilities-maintainers) within the WordPress org on GitHub have the ability to review and merge PRs.  If you are not a maintainer but have reviewed a PR and are confident in the code, approve the PR and comment pinging @wordpress/abilities-maintainers or a specific maintainer who has been involved in the PR.  Once a maintainer confirms there are no objections, you are free to merge the PR into `main`.
